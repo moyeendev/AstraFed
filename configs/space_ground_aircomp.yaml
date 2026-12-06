@@ -1,0 +1,16 @@
+# Ground devices train, passing satellites aggregate over the air (examples/space_ground.py).
+scenario:
+  horizon_h: 48
+  constellation: {name: walker_delta, n_sats: 24, n_planes: 4, altitude_km: 550, inc_deg: 53, phasing: 1}
+  sites:
+    name: clusters
+    centers: [khulna, singapore, perth, santiago, hartebeesthoek, hawaii, bremen, fairbanks]
+    devices_per_cluster: 30
+    min_elev_deg: 20
+  stations: {name: stations, sites: [bremen, singapore]}
+fl:
+  dataset: mnist
+  partition: {name: dirichlet, alpha: 0.3}
+  samples_per_client: 200
+  payload_bits: 3.2e+7
+  strategy: {name: space_ground, lr: 0.3, uplink: {name: aircomp, cfo_ppm: 0.1, repilot_symbols: 64}}

@@ -1,0 +1,9 @@
+# One-minute run without downloads: synthetic task, small shell.
+scenario:
+  horizon_h: 12
+  constellation: {name: walker_delta, n_sats: 12, n_planes: 3, altitude_km: 550, inc_deg: 53, phasing: 1}
+  stations: {name: stations, sites: [bremen, singapore, santiago]}
+fl:
+  dataset: synthetic
+  samples_per_client: 300
+  strategy: fedbuff

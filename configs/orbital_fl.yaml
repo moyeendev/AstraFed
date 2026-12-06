@@ -1,0 +1,16 @@
+# Federated learning on data collected in orbit (examples/orbital_fl.py, one strategy).
+scenario:
+  horizon_h: 72
+  constellation: {name: walker_delta, n_sats: 60, n_planes: 6, altitude_km: 550, inc_deg: 53, phasing: 1}
+  stations: {name: stations, sites: [bremen, singapore]}
+  isl: {topology: ring, max_range_km: 6000}
+  compute: {name: flops, flops: 2.0e+10, flops_per_sample: 5.5e+9, heterogeneity: 2.0}
+  seed: 0
+fl:
+  dataset: mnist
+  partition: {name: grouped, alpha: 0.5}
+  group_by: true
+  samples_per_client: 1000
+  local_epochs: 2
+  payload_bits: 3.744e+8
+  strategy: {name: fedasync, alpha: 0.3}

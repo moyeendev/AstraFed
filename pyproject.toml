@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orbitfl"
+dynamic = ["version"]
+description = "Orbit-aware simulator for federated learning and over-the-air computation in satellite constellations."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "M. A. Moyeen", email = "moyeeniict@gmail.com" },
+    { name = "Md. Abdul Awal", email = "awal@cse.kuet.ac.bd" },
+]
+keywords = [
+  "satellite computing", "federated learning", "LEO constellation", "over-the-air computation",
+  "contact plan", "orbital edge computing", "simulation",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Scientific/Engineering :: Astronomy",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Communications",
+]
+dependencies = ["numpy>=1.24", "pyyaml>=6"]
+
+[project.optional-dependencies]
+tle = ["sgp4>=2.22"]
+plot = ["matplotlib>=3.7"]
+test = ["pytest>=7", "sgp4>=2.22"]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.5", "mypy>=1.8", "types-PyYAML", "matplotlib>=3.7", "sgp4>=2.22"]
+all = ["orbitfl[tle,plot]"]
+
+[project.urls]
+Repository = "https://github.com/moyeendev/OrbitFL"
+
+[project.scripts]
+orbitfl = "orbitfl.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "orbitfl.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B905"]

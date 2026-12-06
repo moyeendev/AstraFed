@@ -1,0 +1,15 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+results/
+data/
+.coverage
+*.log
+
+# Local working files, not part of the package
+paper/
