@@ -1,5 +1,8 @@
 # OrbitFL
 
+[![PyPI](https://img.shields.io/pypi/v/orbitfl.svg)](https://pypi.org/project/orbitfl/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24902923.svg)](https://doi.org/10.5281/zenodo.24902923)
+
 Orbit-aware simulation of federated learning and over-the-air computation in satellite
 constellations.
 
@@ -34,6 +37,8 @@ Runtime dependencies: NumPy and PyYAML.
 ## Install
 
 ```bash
+pip install orbitfl                # from PyPI
+pip install "orbitfl[tle,plot]"    # with SGP4/TLE support and plotting
 pip install -e ".[tle,plot]"      # from a clone
 ```
 
@@ -96,6 +101,12 @@ and is then available from Python, YAML and the command line.
 pip install -e ".[dev]"
 pytest -q
 ```
+
+## Citation
+
+Please cite the archived software, DOI [10.5281/zenodo.24902923](https://doi.org/10.5281/zenodo.24902923)
+(version 1.0.0; all versions: [10.5281/zenodo.24902922](https://doi.org/10.5281/zenodo.24902922)).
+[CITATION.cff](CITATION.cff) holds the full metadata.
 
 ## License
 
