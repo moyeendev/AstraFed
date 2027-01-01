@@ -19,10 +19,6 @@ authors:
     orcid: "https://orcid.org/0009-0006-5429-7403"
     email: "moyeeniict@gmail.com"
     affiliation: "Institute of Information and Communication Technology, Khulna University of Engineering & Technology"
-  - given-names: "Md. Abdul"
-    family-names: "Awal"
-    email: "awal@cse.kuet.ac.bd"
-    affiliation: "Department of Computer Science and Engineering, Khulna University of Engineering & Technology"
 repository-code: "https://github.com/moyeendev/OrbitFL"
 keywords:
   - satellite computing
