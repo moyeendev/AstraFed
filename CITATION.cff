@@ -1,17 +1,14 @@
 cff-version: 1.2.0
-message: "If you use OrbitFL, please cite it as below."
-title: "OrbitFL: an orbit-aware simulator for federated learning and over-the-air computation in satellite constellations"
+message: "If you use AstraFed, please cite it as below."
+title: "AstraFed: an orbit-aware simulator for federated learning and over-the-air computation in satellite constellations"
 type: software
-version: 1.0.0
-date-released: "2026-12-07"
-doi: "10.5281/zenodo.24902923"
+version: 1.1.0
+date-released: "2027-01-01"
+doi: "10.5281/zenodo.24902922"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24902922"
     description: "Concept DOI (all versions)"
-  - type: doi
-    value: "10.5281/zenodo.24902923"
-    description: "Version 1.0.0"
 license: MIT
 authors:
   - given-names: "M. A."
@@ -19,7 +16,7 @@ authors:
     orcid: "https://orcid.org/0009-0006-5429-7403"
     email: "moyeeniict@gmail.com"
     affiliation: "Institute of Information and Communication Technology, Khulna University of Engineering & Technology"
-repository-code: "https://github.com/moyeendev/OrbitFL"
+repository-code: "https://github.com/moyeendev/AstraFed"
 keywords:
   - satellite computing
   - federated learning

@@ -1,17 +1,17 @@
 import numpy as np
 import pytest
 
-import orbitfl as of
-from orbitfl.core.registry import available, build, get, register, unregister
-from orbitfl.core.result import Result
-from orbitfl.core.rng import SeedTree
-from orbitfl.ota import AirCompUplink, TDMAUplink
-from orbitfl.reproduce.checks import aircomp_noise
+import astrafed as af
+from astrafed.core.registry import available, build, get, register, unregister
+from astrafed.core.result import Result
+from astrafed.core.rng import SeedTree
+from astrafed.ota import AirCompUplink, TDMAUplink
+from astrafed.reproduce.checks import aircomp_noise
 
 
 @pytest.fixture(scope="module")
 def world():
-    sc = of.Scenario(horizon_h=12, stations={"name": "stations",
+    sc = af.Scenario(horizon_h=12, stations={"name": "stations",
                                              "sites": ["bremen", "singapore", "santiago"]},
                      constellation={"name": "walker_delta", "n_sats": 12, "n_planes": 3,
                                     "altitude_km": 550, "inc_deg": 53, "phasing": 1})
@@ -22,12 +22,12 @@ def cfg(**kw):
     base = dict(dataset={"name": "synthetic", "n_train": 3000, "n_test": 500},
                 samples_per_client=200, eval_every_s=3600)
     base.update(kw)
-    return of.FLConfig(**base)
+    return af.FLConfig(**base)
 
 
 @pytest.mark.parametrize("strategy", ["sync_ground", "fedasync", "fedbuff"])
 def test_space_strategies_learn(world, strategy):
-    res = of.train(world, cfg(strategy=strategy))
+    res = af.train(world, cfg(strategy=strategy))
     acc = res["test_acc"]
     assert not np.isnan(acc).any()
     assert acc[-1] > acc[0] + 0.3
@@ -35,57 +35,57 @@ def test_space_strategies_learn(world, strategy):
 
 
 def test_deterministic_and_paired(world):
-    a = of.train(world, cfg(strategy="fedasync"))
-    b = of.train(world, cfg(strategy="fedasync"))
+    a = af.train(world, cfg(strategy="fedasync"))
+    b = af.train(world, cfg(strategy="fedasync"))
     np.testing.assert_array_equal(a["test_acc"], b["test_acc"])
     # Initial model and evaluation set do not depend on the strategy.
-    c = of.train(world, cfg(strategy="sync_ground"))
+    c = af.train(world, cfg(strategy="sync_ground"))
     assert a["test_acc"][0] == c["test_acc"][0]
 
 
 def test_sync_rounds_follow_passes(world):
-    res = of.train(world, cfg(strategy="sync_ground"))
+    res = af.train(world, cfg(strategy="sync_ground"))
     assert np.all(res["round_s"] > 0)
     assert np.all(np.diff(res["t_update"]) > 0)
 
 
 def test_payload_and_flops_slow_training(world):
-    fast = of.train(world, cfg(strategy="fedasync"))
+    fast = af.train(world, cfg(strategy="fedasync"))
     sc = world.scenario
-    slow_world = of.Scenario.from_dict({**sc.to_dict(), "compute": {
+    slow_world = af.Scenario.from_dict({**sc.to_dict(), "compute": {
         "name": "flops", "flops": 1e9, "flops_per_sample": 3e10}}).build()
-    slow = of.train(slow_world, cfg(strategy="fedasync", payload_bits=4e8))
+    slow = af.train(slow_world, cfg(strategy="fedasync", payload_bits=4e8))
     assert slow.meta["updates"] < fast.meta["updates"]
     assert "energy_wh" in slow
 
 
 def test_isl_ring():
-    sc = of.Scenario(horizon_h=12, stations={"name": "stations",
+    sc = af.Scenario(horizon_h=12, stations={"name": "stations",
                                              "sites": ["bremen", "singapore", "santiago"]},
                      constellation={"name": "walker_delta", "n_sats": 24, "n_planes": 2,
                                     "altitude_km": 550, "inc_deg": 53, "phasing": 1},
                      isl={"topology": "ring", "max_range_km": 6000})
-    res = of.train(sc, cfg(strategy="isl_ring"))
+    res = af.train(sc, cfg(strategy="isl_ring"))
     assert res.meta["updates"] >= 1
     sc.isl = None
     with pytest.raises(RuntimeError):
-        of.train(sc, cfg(strategy="isl_ring"))
+        af.train(sc, cfg(strategy="isl_ring"))
 
 
 def test_space_ground_uplinks():
-    sc = of.Scenario(horizon_h=12, sites={"name": "clusters", "centers": ["khulna", "perth"],
+    sc = af.Scenario(horizon_h=12, sites={"name": "clusters", "centers": ["khulna", "perth"],
                                           "devices_per_cluster": 6},
                      stations={"name": "stations", "sites": ["singapore"]})
     w = sc.build()
     out = {}
     for up in ("ideal", "aircomp", "tdma"):
-        r = of.train(w, cfg(strategy={"name": "space_ground", "uplink": up}, samples_per_client=100))
+        r = af.train(w, cfg(strategy={"name": "space_ground", "uplink": up}, samples_per_client=100))
         out[up] = r
         assert r.meta["n_clients"] == 12
     assert out["ideal"].meta["updates"] > 0
     assert np.nanmean(out["aircomp"]["agg_error"]) < 0.5
     with pytest.raises(ValueError):
-        of.train(of.Scenario(horizon_h=2), cfg(strategy="space_ground"))
+        af.train(af.Scenario(horizon_h=2), cfg(strategy="space_ground"))
 
 
 def test_aircomp_physics():
@@ -154,11 +154,11 @@ def test_scenario_yaml_and_result(tmp_path, world):
     sc = world.scenario
     p = tmp_path / "s.yaml"
     sc.to_yaml(p)
-    sc2 = of.Scenario.from_yaml(p)
+    sc2 = af.Scenario.from_yaml(p)
     assert sc2.to_dict() == sc.to_dict()
     with pytest.raises(KeyError):
-        of.Scenario.from_dict({"bogus": 1})
-    res = of.train(world, cfg(strategy="fedbuff"))
+        af.Scenario.from_dict({"bogus": 1})
+    res = af.train(world, cfg(strategy="fedbuff"))
     res.save(tmp_path / "r")
     back = Result.load(tmp_path / "r.json")
     np.testing.assert_array_equal(back["test_acc"], res["test_acc"])
@@ -166,7 +166,7 @@ def test_scenario_yaml_and_result(tmp_path, world):
 
 
 def test_partitioners():
-    from orbitfl.learning.partition import IID, Dirichlet, Grouped, Shards
+    from astrafed.learning.partition import IID, Dirichlet, Grouped, Shards
 
     y = np.repeat(np.arange(10), 100)
     rng = np.random.default_rng(0)
@@ -181,7 +181,7 @@ def test_partitioners():
 
 
 def test_cli(tmp_path, capsys):
-    from orbitfl.cli import main
+    from astrafed.cli import main
 
     cfgf = tmp_path / "c.yaml"
     cfgf.write_text("""scenario:

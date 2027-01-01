@@ -1,7 +1,7 @@
 name: Release
 
 # Runs when a version tag (v1.0.0, v1.0.1, ...) is pushed. Builds the sdist and wheel, checks
-# that the tag matches orbitfl.__version__, smoke-tests the wheel on three operating systems,
+# that the tag matches astrafed.__version__, smoke-tests the wheel on three operating systems,
 # publishes to PyPI with trusted publishing (no API token stored in the repository) and creates
 # the GitHub release. Zenodo archives every GitHub release and mints a DOI once the repository
 # is enabled at https://zenodo.org/account/settings/github/.
@@ -23,7 +23,7 @@ jobs:
           python-version: "3.12"
       - name: Tag matches package version
         run: |
-          v=$(python -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('src/orbitfl/__init__.py').read()).group(1))")
+          v=$(python -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('src/astrafed/__init__.py').read()).group(1))")
           test "v$v" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != version $v"; exit 1; }
       - name: Build
         run: |
@@ -55,16 +55,16 @@ jobs:
       - name: Smoke test
         shell: bash
         run: |
-          python -m orbitfl --version
-          python -m orbitfl list
-          python -m orbitfl check --fast
+          python -m astrafed --version
+          python -m astrafed list
+          python -m astrafed check --fast
 
   pypi:
     needs: smoke
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/orbitfl
+      url: https://pypi.org/p/astrafed
     permissions:
       id-token: write
     steps:
@@ -88,4 +88,4 @@ jobs:
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" dist/* --title "OrbitFL ${GITHUB_REF_NAME}" --notes-file <(awk "/^## \[${GITHUB_REF_NAME#v}\]/{f=1;next} /^## \[/{f=0} f" CHANGELOG.md)
+        run: gh release create "${GITHUB_REF_NAME}" dist/* --title "AstraFed ${GITHUB_REF_NAME}" --notes-file <(awk "/^## \[${GITHUB_REF_NAME#v}\]/{f=1;next} /^## \[/{f=0} f" CHANGELOG.md)

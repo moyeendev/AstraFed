@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "orbitfl"
+name = "astrafed"
 dynamic = ["version"]
 description = "Orbit-aware simulator for federated learning and over-the-air computation in satellite constellations."
 readme = "README.md"
@@ -37,16 +37,16 @@ tle = ["sgp4>=2.22"]
 plot = ["matplotlib>=3.7"]
 test = ["pytest>=7", "sgp4>=2.22"]
 dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.5", "mypy>=1.8", "types-PyYAML", "matplotlib>=3.7", "sgp4>=2.22"]
-all = ["orbitfl[tle,plot]"]
+all = ["astrafed[tle,plot]"]
 
 [project.urls]
-Repository = "https://github.com/moyeendev/OrbitFL"
+Repository = "https://github.com/moyeendev/AstraFed"
 
 [project.scripts]
-orbitfl = "orbitfl.cli:main"
+astrafed = "astrafed.cli:main"
 
 [tool.setuptools.dynamic]
-version = { attr = "orbitfl.__version__" }
+version = { attr = "astrafed.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

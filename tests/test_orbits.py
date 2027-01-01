@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from orbitfl.orbits import MU, R_E, Epoch, KeplerOrbits, sun_synchronous_inclination
-from orbitfl.orbits.constellation import Shell, elements, shells, walker_delta, walker_star
-from orbitfl.orbits.frames import ecef_to_eci, eci_to_ecef, elevation, geodetic_to_ecef, in_shadow
+from astrafed.orbits import MU, R_E, Epoch, KeplerOrbits, sun_synchronous_inclination
+from astrafed.orbits.constellation import Shell, elements, shells, walker_delta, walker_star
+from astrafed.orbits.frames import ecef_to_eci, eci_to_ecef, elevation, geodetic_to_ecef, in_shadow
 
 
 def test_velocity_is_derivative_of_position():
@@ -101,7 +101,7 @@ def test_shadow():
 
 def test_tle_constellation():
     pytest.importorskip("sgp4")
-    from orbitfl.orbits.constellation import tle
+    from astrafed.orbits.constellation import tle
 
     text = """ISS
 1 25544U 98067A   26079.50000000  .00016717  00000-0  10270-3 0  9005

@@ -7,7 +7,7 @@ The wall clock follows a ResNet-18-sized deployed model: 374 Mbit per transfer a
 surrogate that is actually trained. All strategies share the plan, data, initial model and
 evaluation set; seeds change data, initialisation and mini-batches.
 
-    ORBITFL_DATA=<folder with mnist.npz> python examples/orbital_fl.py --seeds 0 1 2
+    ASTRAFED_DATA=<folder with mnist.npz> python examples/orbital_fl.py --seeds 0 1 2
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-import orbitfl as of
+import astrafed as af
 
 STRATEGIES = {
     "sync_ground": "sync_ground",
@@ -29,8 +29,8 @@ STRATEGIES = {
 }
 
 
-def scenario(seed: int = 0) -> of.Scenario:
-    return of.Scenario(
+def scenario(seed: int = 0) -> af.Scenario:
+    return af.Scenario(
         horizon_h=72,
         constellation={"name": "walker_delta", "n_sats": 60, "n_planes": 6, "altitude_km": 550,
                        "inc_deg": 53, "phasing": 1},
@@ -67,7 +67,7 @@ def main() -> None:
         summary["gs_access"] = float(world.gs_access().mean())
         for name, spec in ({} if a.lowpower_only else STRATEGIES).items():
             t0 = time.perf_counter()
-            res = of.train(world, of.FLConfig(strategy=spec, **FL))
+            res = af.train(world, af.FLConfig(strategy=spec, **FL))
             dt = time.perf_counter() - t0
             res.save(out / f"{name}_s{seed}")
             summary["runs"][f"{name}_s{seed}"] = {
@@ -80,8 +80,8 @@ def main() -> None:
             print(f"seed {seed} {name:12s} updates={res.meta['updates']:5d} "
                   f"acc={res['test_acc'][-1]:.3f} ({dt:.0f} s)", flush=True)
         # The same scenario with a small-satellite power budget: training waits for the Sun.
-        low = of.Scenario.from_dict({**scenario(seed).to_dict(), "energy": LOW_POWER}).build()
-        res = of.train(low, of.FLConfig(strategy=STRATEGIES["fedasync"], **FL))
+        low = af.Scenario.from_dict({**scenario(seed).to_dict(), "energy": LOW_POWER}).build()
+        res = af.train(low, af.FLConfig(strategy=STRATEGIES["fedasync"], **FL))
         res.save(out / f"fedasync_lowpower_s{seed}")
         summary["runs"][f"fedasync_lowpower_s{seed}"] = {
             "updates": res.meta["updates"], "final_acc": float(res["test_acc"][-1]),

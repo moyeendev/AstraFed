@@ -1,4 +1,4 @@
-# OrbitFL user guide
+# AstraFed user guide
 
 ## Concepts
 
@@ -20,7 +20,7 @@ sphere rotating at the sidereal rate. Set `earth_rotation=False` for textbook ge
 world = sc.build()
 plan = world.plan
 plan.summary()                       # windows per kind, mean/max duration
-rows = plan.select(of.contact.KIND_GS, a=0)
+rows = plan.select(af.contact.KIND_GS, a=0)
 plan.start[rows], plan.end[rows]     # passes of satellite 0 over any station
 ```
 
@@ -53,9 +53,9 @@ Leave them unset to use the surrogate's own size (`6 * params` FLOPs per sample)
 ## Writing a strategy
 
 ```python
-import orbitfl as of
+import astrafed as af
 
-@of.register("strategy", "first_pass")
+@af.register("strategy", "first_pass")
 class FirstPass:
     def clients(self, world):
         return world.n_sats, world.constellation.plane
@@ -69,4 +69,4 @@ class FirstPass:
 
 ## Validation
 
-`orbitfl check` prints one line per closed-form check and exits with status 1 if any fails.
+`astrafed check` prints one line per closed-form check and exits with status 1 if any fails.

@@ -1,12 +1,12 @@
 import numpy as np
 import pytest
 
-from orbitfl.contact import KIND_GS, KIND_ISL, KIND_SUN, clusters, compile_plan, isl_pairs, stations
-from orbitfl.energy import BatteryModel, ComputeModel, EnergyState, Unlimited
-from orbitfl.link import FixedLink, RFLink, Transfers
-from orbitfl.orbits import Epoch
-from orbitfl.orbits.constellation import walker_delta
-from orbitfl.reproduce import checks
+from astrafed.contact import KIND_GS, KIND_ISL, KIND_SUN, clusters, compile_plan, isl_pairs, stations
+from astrafed.energy import BatteryModel, ComputeModel, EnergyState, Unlimited
+from astrafed.link import FixedLink, RFLink, Transfers
+from astrafed.orbits import Epoch
+from astrafed.orbits.constellation import walker_delta
+from astrafed.reproduce import checks
 
 
 @pytest.fixture(scope="module")

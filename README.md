@@ -1,12 +1,12 @@
-# OrbitFL
+# AstraFed
 
-[![PyPI](https://img.shields.io/pypi/v/orbitfl.svg)](https://pypi.org/project/orbitfl/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24902923.svg)](https://doi.org/10.5281/zenodo.24902923)
+[![PyPI](https://img.shields.io/pypi/v/astrafed.svg)](https://pypi.org/project/astrafed/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24902922.svg)](https://doi.org/10.5281/zenodo.24902922)
 
 Orbit-aware simulation of federated learning and over-the-air computation in satellite
 constellations.
 
-OrbitFL couples four things that satellite federated-learning studies otherwise wire together
+AstraFed couples four things that satellite federated-learning studies otherwise wire together
 by hand: orbital mechanics, a contact plan that is exact to milliseconds, link and energy
 budgets, and the federated learning loop. Accuracy is reported against **wall-clock time**,
 because in orbit a round lasts as long as its slowest pass.
@@ -28,7 +28,7 @@ because in orbit a round lasts as long as its slowest pass.
   Doppler derived from the pass geometry and a common ephemeris error, oscillator offset,
   pilot-based phase estimation with periodic re-piloting, and timing error; or by digital
   TDMA scheduled over the time-varying rate of the pass.
-- **Validation**: `orbitfl check` compares pass durations, horizon Doppler, eclipse fractions,
+- **Validation**: `astrafed check` compares pass durations, horizon Doppler, eclipse fractions,
   sun-synchronous drift, ISL geometry, window refinement, SGP4 agreement and the AirComp noise
   term with closed forms, with tolerances enforced in continuous integration.
 
@@ -37,17 +37,17 @@ Runtime dependencies: NumPy and PyYAML.
 ## Install
 
 ```bash
-pip install orbitfl                # from PyPI
-pip install "orbitfl[tle,plot]"    # with SGP4/TLE support and plotting
+pip install astrafed                # from PyPI
+pip install "astrafed[tle,plot]"    # with SGP4/TLE support and plotting
 pip install -e ".[tle,plot]"      # from a clone
 ```
 
 ## Quick start
 
 ```python
-import orbitfl as of
+import astrafed as af
 
-sc = of.Scenario(
+sc = af.Scenario(
     constellation={"name": "walker_delta", "n_sats": 60, "n_planes": 6,
                    "altitude_km": 550, "inc_deg": 53, "phasing": 1},
     stations={"name": "stations", "sites": ["bremen", "singapore"]},
@@ -55,32 +55,32 @@ sc = of.Scenario(
 world = sc.build()                       # orbits + contact plan, compiled once
 print(world.summary())
 for strategy in ("sync_ground", "isl_ring", "fedasync"):
-    res = of.train(world, of.FLConfig(dataset="synthetic", strategy=strategy))
+    res = af.train(world, af.FLConfig(dataset="synthetic", strategy=strategy))
     print(strategy, res["t_h"][-1], res["test_acc"][-1])
 ```
 
 Over-the-air aggregation from ground clusters:
 
 ```python
-sc = of.Scenario(sites={"name": "clusters", "centers": ["khulna", "perth"],
+sc = af.Scenario(sites={"name": "clusters", "centers": ["khulna", "perth"],
                         "devices_per_cluster": 30},
                  stations={"name": "stations", "sites": ["singapore"]})
-res = of.train(sc, of.FLConfig(strategy={"name": "space_ground",
+res = af.train(sc, af.FLConfig(strategy={"name": "space_ground",
                                          "uplink": {"name": "aircomp", "cfo_ppm": 0.1}}))
 ```
 
 ## Command line
 
 ```bash
-orbitfl plan configs/orbital_fl.yaml --out results/plan
-orbitfl train configs/quick_synthetic.yaml --out results/quick
-orbitfl check            # closed-form validation, exit code 1 on failure
-orbitfl bench
-orbitfl list             # registered components
+astrafed plan configs/orbital_fl.yaml --out results/plan
+astrafed train configs/quick_synthetic.yaml --out results/quick
+astrafed check            # closed-form validation, exit code 1 on failure
+astrafed bench
+astrafed list             # registered components
 ```
 
-MNIST and Fashion-MNIST are read from local files (`mnist.npz` in `$ORBITFL_DATA` or
-`~/.orbitfl/data`); nothing is downloaded. The `synthetic` task needs no files.
+MNIST and Fashion-MNIST are read from local files (`mnist.npz` in `$ASTRAFED_DATA` or
+`~/.astrafed/data`); nothing is downloaded. The `synthetic` task needs no files.
 
 ## Examples
 
@@ -92,7 +92,7 @@ MNIST and Fashion-MNIST are read from local files (`mnist.npz` in `$ORBITFL_DATA
 ## Extending
 
 Every component is registered by kind and name; a new strategy is a class with
-`clients(world)` and `run(runtime)` decorated with `@of.register("strategy", "my_name")`,
+`clients(world)` and `run(runtime)` decorated with `@af.register("strategy", "my_name")`,
 and is then available from Python, YAML and the command line.
 
 ## Testing
@@ -104,8 +104,8 @@ pytest -q
 
 ## Citation
 
-Please cite the archived software, DOI [10.5281/zenodo.24902923](https://doi.org/10.5281/zenodo.24902923)
-(version 1.0.0; all versions: [10.5281/zenodo.24902922](https://doi.org/10.5281/zenodo.24902922)).
+Please cite the archived software, DOI [10.5281/zenodo.24902922](https://doi.org/10.5281/zenodo.24902922)
+(all versions). Version 1.0.0 was released under the name OrbitFL.
 [CITATION.cff](CITATION.cff) holds the full metadata.
 
 ## License

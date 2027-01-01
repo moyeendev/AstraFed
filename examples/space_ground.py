@@ -8,7 +8,7 @@ about 80 s per device, against passes of about 4.5 min.
 Part 1 sweeps the pilot spacing of AirComp for three residual frequency offsets over real
 pass geometries and real MNIST updates. Part 2 trains with each uplink.
 
-    ORBITFL_DATA=<folder with mnist.npz> python examples/space_ground.py --seeds 0 1 2
+    ASTRAFED_DATA=<folder with mnist.npz> python examples/space_ground.py --seeds 0 1 2
 """
 
 from __future__ import annotations
@@ -20,11 +20,11 @@ from pathlib import Path
 
 import numpy as np
 
-import orbitfl as of
-from orbitfl.contact.plan import KIND_SITE
-from orbitfl.learning.runtime import Runtime
-from orbitfl.orbits.frames import geodetic_to_ecef
-from orbitfl.ota import AirCompUplink, sat_ecef_state
+import astrafed as af
+from astrafed.contact.plan import KIND_SITE
+from astrafed.learning.runtime import Runtime
+from astrafed.orbits.frames import geodetic_to_ecef
+from astrafed.ota import AirCompUplink, sat_ecef_state
 
 UPLINKS = {
     "ideal": "ideal",
@@ -36,8 +36,8 @@ PILOTS = [8, 16, 32, 64, 128, 256, 512, 1024]
 CFOS = [0.02, 0.1, 0.5]
 
 
-def scenario(seed: int = 0) -> of.Scenario:
-    return of.Scenario(
+def scenario(seed: int = 0) -> af.Scenario:
+    return af.Scenario(
         horizon_h=48,
         constellation={"name": "walker_delta", "n_sats": 24, "n_planes": 4, "altitude_km": 550,
                        "inc_deg": 53, "phasing": 1},
@@ -55,7 +55,7 @@ FL = dict(dataset="mnist", partition={"name": "dirichlet", "alpha": 0.3}, sample
 
 def sweep(world, n_passes: int = 60, seed: int = 0) -> dict:
     """Aggregation NMSE versus pilot spacing over real passes and real local updates."""
-    rt = Runtime(world, of.FLConfig(**FL), 240, None)
+    rt = Runtime(world, af.FLConfig(**FL), 240, None)
     rng = np.random.default_rng(seed)
     plan = world.plan
     rows = plan.select(KIND_SITE)
@@ -119,7 +119,7 @@ def main() -> None:
             if a.only and name not in a.only:
                 continue
             t0 = time.perf_counter()
-            res = of.train(world, of.FLConfig(strategy={"name": "space_ground", "uplink": spec,
+            res = af.train(world, af.FLConfig(strategy={"name": "space_ground", "uplink": spec,
                                                          "lr": 0.3}, **FL))
             dt = time.perf_counter() - t0
             res.save(out / f"{name}_s{seed}")
